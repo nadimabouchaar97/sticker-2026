@@ -218,7 +218,7 @@ let NAMES=[], IDS=[], VALID=new Set(), ANIM=new Set(), PAIRS={}, CUT=30, KEY=nul
 const url = {};            // sticker id -> decrypted object URL
 let me=null;               // my slug once signed in & joined
 const joined=new Set(), elim=new Map(), predict=new Map(), rounds=[null,new Map(),new Map(),new Map(),new Map(),new Map(),new Map()];
-let myE={}, myV={}, myPick=null, ready=false, ver=0, filter='all', tab='contenders', voteKey='', pendingName=null;
+let pendingGuess=null, myE={}, myV={}, myPick=null, ready=false, ver=0, filter='all', tab='contenders', voteKey='', pendingName=null;
 
 let tt; function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 let q=Promise.resolve(); function enqueue(fn){q=q.then(fn).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'That round is closed.':'Could not save. Check your connection and try again.')});return q}
@@ -400,8 +400,10 @@ function toggleCut(id){
 function guessHTML(){
   const g=stage();if(!closedElim())return '';
   const open=g.k==='round'&&g.r===1,e=entrants().slice().sort();
-  if(open)return `<div class="guess"><h3>Guess the champion</h3><p>Pick the sticker you think will win the whole thing. Guesses lock at midnight tonight. ${prizeRules()}${myPick?` Your guess: <b>${myPick}</b>.`:''}</p>
-    <div class="gg">${e.map(id=>`<button class="gp ${myPick===id?'mine':''}" data-guess="${id}" aria-pressed="${myPick===id}">${img(id)}${id}</button>`).join('')}</div></div>`;
+  if(open&&myPick)return `<div class="guess"><h3>Your champion guess: ${myPick}</h3><div style="display:flex;gap:12px;align-items:center"><div class="gp mine" style="width:96px">${img(myPick)}${myPick}</div><p style="margin:0">Locked in for good. Everyone’s guesses are revealed at midnight. ${prizeRules()}</p></div></div>`;
+  if(open)return `<div class="guess"><h3>Guess the champion</h3><p>Pick the sticker you think will win the whole thing. <b>You get one guess and can’t change it</b>, and guesses close at midnight tonight. ${prizeRules()}</p>
+    ${pendingGuess?`<div class="note warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="gp mine" style="width:80px">${img(pendingGuess)}${pendingGuess}</div><b style="flex:1;min-width:160px">Lock in ${pendingGuess} as your champion? You can’t change it afterwards.</b><button class="big" data-act="lockguess">Lock it in</button><button class="link" data-act="cancelguess">Cancel</button></div>`:''}
+    <div class="gg">${e.map(id=>`<button class="gp ${pendingGuess===id?'mine':''}" data-guess="${id}" aria-pressed="${pendingGuess===id}">${img(id)}${id}</button>`).join('')}</div></div>`;
   const ch=champion(),rows=NAMES.map(n=>{const p=predict.get(slugOf(n));return `<li class="${p&&ch?(p===ch?'ok':'wait'):p?'part':'nj'}"><span>${esc(n)}</span><small>${p?p+(ch&&p===ch?' · winner!':''):'no guess'}</small></li>`}).join('');
   const pay=payout(),res=pay?(pay.place<0?`<p style="margin:0 0 10px">Nobody guessed the top three, so the whole $${pay.ngo} goes to the NGO.</p>`:`<p style="margin:0 0 10px"><b>${pay.names.map(esc).join(', ')}</b> guessed ${PLACE[pay.place]} (${pay.sticker}) and win${pay.names.length>1?' $'+pay.each+' each':'s $'+pay.each}.${pay.ngo?' $'+pay.ngo+' goes to the NGO.':''}</p>`):`<p style="margin:0 0 10px;color:var(--mut)">${prizeRules()}</p>`;
   return `<div class="who"><h3>Champion guesses${ch?'':' · locked'}</h3>${res}<ul>${rows}</ul></div>`;
@@ -411,7 +413,7 @@ function renderVote(){
   if(g.k!=='round'){voteKey='';
     if(g.k==='done'){const [w,r2,r3]=podium();el.innerHTML=`<div class="champ"><p>Sticker of the Year 2026</p><h2>${w}</h2>${img(w,'Winning sticker')}<p>Runner-up <b>${r2}</b> · Third place <b>${r3}</b></p></div>${guessHTML()}${schedHTML()}`;return}
     el.innerHTML=`<div class="note">${g.k==='elim'?`<b>Today is the elimination round.</b> Go to <b>Contenders</b> and cut ${CUT} stickers before midnight. Tomorrow the ${BRACKET} survivors are drawn into 32 matches here, and you’ll guess the champion.`:`The competition starts on <b>${fmtDay(t(0))}</b>. Here’s the schedule.`}</div>${schedHTML()}${whoHTML()}`;return}
-  const r=g.r,ms=matchesFor(r),k=r+':'+ms.map(m=>m.a+m.b).join()+':'+(myPick||'');
+  const r=g.r,ms=matchesFor(r),k=r+':'+ms.map(m=>m.a+m.b).join()+':'+(myPick||'')+':'+(pendingGuess||'');
   if(k!==voteKey){voteKey=k;
     el.innerHTML=`<div class="round-h"><h2>${ROUNDS[r-1]}</h2><p id="vprog"></p></div>${guessHTML()}<div id="schedbox"></div><div id="whobox"></div>
     <div class="matches">${ms.map((m,i)=>`<div class="match" data-m="${m.key}"><div class="mh"><span>${m.third?'Third-place match':r===6?'The final':'Match '+(i+1)}</span><span data-t></span></div><div class="pair">${side(m,m.a)}<span class="vs">VS</span>${side(m,m.b)}</div></div>`).join('')}</div>`}
@@ -429,9 +431,15 @@ function castVote(key,id){
   enqueue(()=>setDoc(doc(db,'rounds',String(g.r),'ballots',me),{v:{[key]:id}},{merge:true}));
 }
 function guess(id){
-  const g=stage();if(!(g.k==='round'&&g.r===1)){toast('Guesses are locked');return}
-  myPick=id;voteKey='';render();toast('Your guess: '+id);
-  enqueue(()=>setDoc(doc(db,'predict',me),{pick:id}));
+  const g=stage();if(!(g.k==='round'&&g.r===1)){toast('Guesses are closed');return}
+  if(myPick){toast('Your guess is already locked: '+myPick);return}
+  pendingGuess=id;voteKey='';render();
+}
+async function lockGuess(){
+  const id=pendingGuess,g=stage();if(!id||myPick)return;
+  if(!(g.k==='round'&&g.r===1)){toast('Guesses are closed');return}
+  try{await setDoc(doc(db,'predict',me),{pick:id});myPick=id;pendingGuess=null;voteKey='';render();toast('Locked in: '+id)}
+  catch(e){console.error(e);toast('Could not save your guess. If you already locked one in, it stays as it is.')}
 }
 
 /* bracket */
@@ -496,6 +504,8 @@ document.addEventListener('click',e=>{
   if(d.view)return openViewer(d.view);
   if(d.vote)return castVote(d.vote,d.pick);
   if(d.guess)return guess(d.guess);
+  if(d.act==='lockguess')return lockGuess();
+  if(d.act==='cancelguess'){pendingGuess=null;voteKey='';return render()}
   if(d.name)return gatePin(d.name);
   if(d.act==='back')return gateNames();
   if(d.act==='signout'){unsubs.forEach(u=>u());unsubs=[];ready=false;me=null;signOut(auth);return}
