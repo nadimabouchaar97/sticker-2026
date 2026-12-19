@@ -113,6 +113,26 @@ img:not([src]){visibility:hidden}
 .rk img{width:44px;height:44px}.rk .n{margin-left:auto;font-weight:700}.rk.on{border-color:var(--gold)}.rk.gone{opacity:.5}
 .cutline{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--red);font-weight:700;font-size:14px;margin:6px 0}.cutline::before,.cutline::after{content:"";flex:1;border-top:2px dashed var(--red)}
 
+
+.treewrap{overflow-x:auto;margin:0 -16px;padding:0 16px 12px}
+.treehead,.tree{display:grid;grid-template-columns:repeat(5,minmax(84px,1fr)) minmax(110px,1.3fr) repeat(5,minmax(84px,1fr));gap:8px;min-width:1040px}
+.treehead div{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding:6px 0}
+.treehead div.cur{color:var(--ink)}
+.tree{height:1240px}
+.tc{display:flex;flex-direction:column;justify-content:space-around}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;position:relative}
+.tm.live{border-color:var(--gold)}
+.ts{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;padding:2px 4px;border-radius:7px;font-size:12px;font-weight:700;min-height:34px;text-align:left}
+.ts img{width:28px;height:28px;flex:none}
+.ts small{margin-left:auto;color:var(--mut);font-weight:600}
+.ts.win{background:light-dark(#0d4a3320,#0d4a3370)}.ts.lose{opacity:.38}
+.ts.tbd{color:var(--mut);font-weight:600}
+.fin{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.fin h4{margin:0;text-align:center;font:400 13px "Archivo Black",sans-serif;color:var(--mut)}
+.fin .tm{border-width:2px;border-color:var(--gold)}
+.trophy{text-align:center;background:var(--pitch);color:#fff;border-radius:12px;padding:8px}
+.trophy img{width:72px;height:72px;margin:4px auto;object-fit:contain;display:block}
+.trophy b{color:var(--gold)}
 #viewer{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:16px}
 #viewer.on{display:flex}
 #viewer img{max-width:min(560px,92vw);max-height:68vh;object-fit:contain}
@@ -132,7 +152,8 @@ img:not([src]){visibility:hidden}
     <nav id="tabs" hidden>
       <button data-tab="contenders" aria-current="true">Contenders</button>
       <button data-tab="vote">Vote</button>
-      <button data-tab="bracket">Bracket</button>
+      <button data-tab="tree">Tree</button>
+      <button data-tab="bracket">Results</button>
       <button data-tab="admin" hidden>Admin</button>
     </nav>
   </div>
@@ -152,6 +173,7 @@ img:not([src]){visibility:hidden}
       <div class="grid" id="grid"></div>
     </section>
     <section id="v-vote" hidden></section>
+    <section id="v-tree" hidden></section>
     <section id="v-bracket" hidden></section>
     <section id="v-admin" hidden></section>
   </div>
@@ -311,9 +333,9 @@ function subscribe(){
 /* ---------- tabs & render ---------- */
 function setTab(x){
   if(x==='admin'&&!isAdmin())x='contenders';
-  if(!['contenders','vote','bracket','admin'].includes(x))x='contenders';
+  if(!['contenders','vote','tree','bracket','admin'].includes(x))x='contenders';
   tab=x;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===x));
-  for(const v of ['contenders','vote','bracket','admin'])$('#v-'+v).hidden=v!==x;
+  for(const v of ['contenders','vote','tree','bracket','admin'])$('#v-'+v).hidden=v!==x;
   if(location.hash!=='#'+x)history.replaceState(null,'','#'+x);
   render();
 }
@@ -322,7 +344,7 @@ addEventListener('hashchange',()=>{if(ready)setTab(location.hash.slice(1))});
 function render(){
   if(!ready)return;
   renderStatus();renderMe();renderContenders();
-  if(tab==='vote')renderVote();if(tab==='bracket')renderBracket();if(tab==='admin')renderAdmin();
+  if(tab==='vote')renderVote();if(tab==='tree')renderTree();if(tab==='bracket')renderBracket();if(tab==='admin')renderAdmin();
 }
 function stageUids(g){if(g.k==='elim')return new Set([...elim].filter(([,p])=>cutsOf(p).length).map(([u])=>u));if(g.k==='round')return new Set([...rounds[g.r]].filter(([,v])=>Object.keys(v).some(k=>k.startsWith('r'+g.r+'m'))).map(([u])=>u));return new Set()}
 function renderStatus(){
@@ -416,6 +438,21 @@ function guess(id){
 function elimHTML(title,intro){
   const c=elimCounts(),rk=ranking();
   return `<h3 style="font-size:24px;margin:26px 0 6px">${title}</h3><p style="margin:0 0 4px">${intro}</p><div class="rank">${rk.map((id,i)=>(i===BRACKET?`<div class="cutline">Cut line · the ${rk.length-BRACKET} below are out</div>`:'')+`<button class="rk ${i<BRACKET?'on':'gone'}" data-view="${id}" style="text-align:left">${img(id)}<b>${i+1}. ${id}</b><span class="n">${c.get(id)} cut${c.get(id)===1?'':'s'}</span></button>`).join('')}</div>`;
+}
+function renderTree(){
+  const el=$('#v-tree'),g=stage(),cur=g.k==='round'?g.r:g.k==='done'?7:0;
+  const counts=[32,16,8,4,2,1];
+  const ms=r=>{const m=matchesFor(r);return m.length?m:Array.from({length:counts[r-1]},(_,i)=>({key:'r'+r+'m'+i}))};
+  const slot=(id,m,r,n)=>{if(!id)return '<div class="ts tbd">—</div>';const w=winner(m,r);return `<button class="ts ${w?(w===id?'win':'lose'):''}" data-view="${id}">${img(id)}<span>${id}</span>${n!=null?'<small>'+n+'</small>':''}</button>`};
+  const box=(m,r)=>{const c=closed(r)&&m.a&&m.b,x=c?tally(m,r):null;return `<div class="tm ${r===cur?'live':''}">${slot(m.a,m,r,x&&x.a)}${slot(m.b,m,r,x&&x.b)}</div>`};
+  const col=(r,side)=>{const all=r===6?[]:ms(r),h=all.length/2,part=side==='L'?all.slice(0,h):all.slice(h);return `<div class="tc">${part.map(m=>box(m,r)).join('')}</div>`};
+  const f=ms(6),ch=champion();
+  const center=`<div class="fin">${ch?`<div class="trophy">Champion${img(ch)}<b>${ch}</b></div>`:''}<h4>Final</h4>${box(f[0]||{key:'r6m0'},6)}<h4>Third place</h4>${box(f[1]||{key:'r6m1'},6)}</div>`;
+  const names=['R64','R32','R16','QF','SF'];
+  const head=[...names.map((n,i)=>[n,i+1]),['Final',6],...names.slice().reverse().map((n,i)=>[n,5-i])].map(([n,r])=>`<div class="${r===cur?'cur':''}">${n}</div>`).join('');
+  el.innerHTML=`${closedElim()?'':'<div class="note">The tree fills in automatically when the elimination round closes. Until then, here’s the empty bracket.</div>'}
+  <p style="color:var(--mut);margin:0 0 8px">Swipe sideways to see both halves. Tap a sticker to see it full size. Numbers are votes, shown once a round closes.</p>
+  <div class="treewrap"><div class="treehead">${head}</div><div class="tree">${[1,2,3,4,5].map(r=>col(r,'L')).join('')}${center}${[5,4,3,2,1].map(r=>col(r,'R')).join('')}</div></div>`;
 }
 function renderBracket(){
   const el=$('#v-bracket'),g=stage();
