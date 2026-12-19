@@ -256,6 +256,7 @@ function payout(){
 const PLACE=['the champion','the runner-up','third place'];
 const prizeRules=()=>`Everyone puts in $${POT}, so the pot is <b>$${POT*NAMES.length}</b>. Guess the champion: <b>$${POT*NAMES.length}</b>. If nobody does, guessing the runner-up wins <b>$${PRIZES[1]}</b>, and if nobody guessed that either, guessing third place wins <b>$${PRIZES[2]}</b>. Whatever isn’t won goes to an NGO. Several right guesses split the prize.`;
 const nameOf=s=>NAMES.find(n=>slugOf(n)===s)||s;
+const isAdmin=()=>me===ADMIN;
 
 /* ---------- sign-in gate ---------- */
 function showGate(html){$('#gate').innerHTML=html;$('#gate').hidden=false;$('#app').hidden=true;$('#tabs').hidden=true}
@@ -297,14 +298,18 @@ function subscribe(){
   unsubs.forEach(u=>u());unsubs=[];
   const sub=(path,fn)=>unsubs.push(onSnapshot(collection(db,...path),s=>{fn(s);ver++;render()},e=>console.error(path,e)));
   sub(['joined'],s=>{joined.clear();s.docs.forEach(d=>joined.add(d.id))});
-  sub(['elim'],s=>{elim.clear();s.docs.forEach(d=>elim.set(d.id,d.data().p||{}));if(!s.metadata.hasPendingWrites)myE={...(elim.get(me)||{})}});
-  sub(['predict'],s=>{predict.clear();s.docs.forEach(d=>predict.set(d.id,d.data().pick));if(!s.metadata.hasPendingWrites)myPick=predict.get(me)||null});
+  // Until a deadline passes, friends may only read their own cuts and guess; Nadim sees everything.
+  const subOwn=(col,fn)=>unsubs.push(onSnapshot(doc(db,col,me),d=>{fn(d.exists()?[{id:me,data:()=>d.data()}]:[],d.metadata);ver++;render()},e=>console.error(col,e)));
+  const elimFn=(docs,md)=>{elim.clear();docs.forEach(d=>elim.set(d.id,d.data().p||{}));if(!md.hasPendingWrites)myE={...(elim.get(me)||{})}};
+  const predFn=(docs,md)=>{predict.clear();docs.forEach(d=>predict.set(d.id,d.data().pick));if(!md.hasPendingWrites)myPick=predict.get(me)||null};
+  if(isAdmin()||Date.now()>=t(1))sub(['elim'],s=>elimFn(s.docs,s.metadata));else subOwn('elim',elimFn);
+  if(isAdmin()||Date.now()>=t(2))sub(['predict'],s=>predFn(s.docs,s.metadata));else subOwn('predict',predFn);
   for(let r=1;r<=6;r++)sub(['rounds',String(r),'ballots'],s=>{rounds[r].clear();s.docs.forEach(d=>rounds[r].set(d.id,d.data().v||{}));if(!s.metadata.hasPendingWrites){const v={};for(let k=1;k<=6;k++)Object.assign(v,rounds[k].get(me)||{});myV=v}});
 }
 
 /* ---------- tabs & render ---------- */
 function setTab(x){
-  if(x==='admin'&&me!==ADMIN)x='contenders';
+  if(x==='admin'&&!isAdmin())x='contenders';
   if(!['contenders','vote','bracket','admin'].includes(x))x='contenders';
   tab=x;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===x));
   for(const v of ['contenders','vote','bracket','admin'])$('#v-'+v).hidden=v!==x;
@@ -322,7 +327,7 @@ function stageUids(g){if(g.k==='elim')return new Set([...elim].filter(([,p])=>cu
 function renderStatus(){
   const s=$('#status'),g=stage(),n=Date.now(),N=NAMES.length;
   if(g.k==='before')s.innerHTML='The elimination round opens <b>'+fmtDay(t(0))+'</b> · <b>'+joined.size+'/'+N+'</b> have joined';
-  else if(g.k==='elim')s.innerHTML='<b>Elimination round</b> · closes at midnight, in <b>'+left(g.end-n)+'</b> · <b>'+stageUids(g).size+'/'+N+'</b> have voted';
+  else if(g.k==='elim')s.innerHTML='<b>Elimination round</b> · closes at midnight, in <b>'+left(g.end-n)+'</b> · '+(isAdmin()?'<b>'+stageUids(g).size+'/'+N+'</b> have voted':'<b>'+joined.size+'/'+N+'</b> have joined');
   else if(g.k==='round')s.innerHTML='<b>'+ROUNDS[g.r-1]+'</b> · closes at midnight, in <b>'+left(g.end-n)+'</b> · <b>'+stageUids(g).size+'/'+N+'</b> have voted';
   else s.innerHTML='It’s decided: <b>'+esc(champion()||'')+'</b> is the Sticker of the Year 2026';
 }
@@ -337,10 +342,11 @@ function whoHTML(){
   const rows=NAMES.map(n=>{const s=slugOf(n);let st,c;
     if(!joined.has(s)){st='not joined';c='nj'}
     else if(g.k==='before'){st='joined';c='ok'}
+    else if(g.k==='elim'&&!isAdmin()&&s!==me){st='joined';c='ok'}
     else if(g.k==='elim'){const k=cutsOf(elim.get(s)).length;st=k?Math.min(k,CUT)+'/'+CUT+' cut':'waiting';c=k>=CUT?'ok':k?'part':'wait'}
-    else{const v=rounds[g.r].get(s)||{},k=ms.filter(m=>v[m.key]===m.a||v[m.key]===m.b).length;st=(k===ms.length?'done':k?k+'/'+ms.length:'waiting')+(g.r===1?(predict.get(s)?' · guessed':' · no guess'):'');c=k===ms.length&&(g.r!==1||predict.get(s))?'ok':k?'part':'wait'}
+    else{const v=rounds[g.r].get(s)||{},k=ms.filter(m=>v[m.key]===m.a||v[m.key]===m.b).length;const showG=g.r===1&&(isAdmin()||s===me);st=(k===ms.length?'done':k?k+'/'+ms.length:'waiting')+(showG?(predict.get(s)?' · guessed':' · no guess'):'');c=k===ms.length&&(!showG||predict.get(s))?'ok':k?'part':'wait'}
     return `<li class="${c}"><span>${esc(n)}</span><small>${st}</small></li>`}).join('');
-  return `<div class="who"><h3>${g.k==='before'?'Who has joined':'Who has voted · '+(g.k==='elim'?'Elimination':ROUNDS[g.r-1])}</h3><ul>${rows}</ul></div>`;
+  return `<div class="who"><h3>${g.k==='before'||(g.k==='elim'&&!isAdmin())?'Who has joined':'Who has voted · '+(g.k==='elim'?'Elimination':ROUNDS[g.r-1])}</h3><ul>${rows}</ul></div>`;
 }
 
 /* contenders */
@@ -416,7 +422,7 @@ function cell(id,w,n){if(!id)return '<div class="cell tbd">To be decided</div>';
 
 /* admin (Nadim only; the data itself is protected by the database rules) */
 function renderAdmin(){
-  if(me!==ADMIN){$('#v-admin').innerHTML='';return}
+  if(!isAdmin()){$('#v-admin').innerHTML='';return}
   const c=elimCounts(),rk=ranking();
   $('#v-admin').innerHTML=`<h2 style="font-size:28px">Elimination standings</h2><p>${stageUids({k:'elim'}).size}/${NAMES.length} have cut. Fewest cuts at the top; the ${BRACKET} above the line go through.</p>
   <div class="rank">${rk.map((id,i)=>`<div class="rk ${i<BRACKET?'on':''}">${img(id)}<b>${i+1}. ${id}</b><span class="n">${c.get(id)} cut${c.get(id)===1?'':'s'}</span></div>`).join('')}</div>
@@ -453,7 +459,7 @@ document.addEventListener('click',e=>{
 
 /* refresh as deadlines pass */
 let lastStage='';
-setInterval(()=>{if(!ready)return;const g=stage(),k=g.k+(g.r||'');if(k!==lastStage){lastStage=k;ver++;voteKey='';render()}else{renderStatus();if(tab==='vote'&&g.k==='round')renderVote()}},30000);
+setInterval(()=>{if(!ready)return;const g=stage(),k=g.k+(g.r||'');if(k!==lastStage){lastStage=k;ver++;voteKey='';subscribe();render()}else{renderStatus();if(tab==='vote'&&g.k==='round')renderVote()}},30000);
 
 /* boot */
 (async()=>{
