@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__shift=0;const __realNow=Date.now;Date.now=()=>__realNow()+window.__shift;</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DEMO · Sticker of the Year 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#0e1411);--ink:light-dark(#14201a,#eef2ec);--card:light-dark(#fff,#18221d);--line:light-dark(#dcd8cc,#2a3630);--mut:light-dark(#5b675f,#9aa79f);--pitch:#0d4a33;--gold:#ffd23f;--gold-ink:#1a1400;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--pitch);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -10% -60% auto;width:60vmax;height:60vmax;border:2px solid #ffffff1f;border-radius:50%;pointer-events:none}
+header .wrap{padding-top:28px;position:relative;z-index:1}
+header h1{font-size:clamp(32px,6vw,52px)}
+header h1 span{color:var(--gold)}
+#status{margin:10px 0 18px;color:#d6e7dd}
+#status b{color:#fff}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:#cfe3d7;padding:12px 16px;min-height:44px;border-radius:12px 12px 0 0;font-weight:700}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+
+main{padding:20px 0 60px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+.note.warn{border-color:var(--gold)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{margin-left:auto;font-weight:700}
+.big{border:0;background:var(--gold);color:var(--gold-ink);font-weight:700;border-radius:12px;padding:12px 18px;min-height:48px}
+.big[disabled]{opacity:.45;cursor:not-allowed}
+.link{border:0;background:transparent;text-decoration:underline;color:var(--mut);padding:8px;min-height:44px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tile{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.tile.out{opacity:.35}
+.tile.cut{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}.tile.cut img{filter:grayscale(.7);opacity:.6}
+.tile .open{display:block;width:100%;aspect-ratio:1;border:0;padding:10px;background:transparent}
+.tile img,.side img,.cell img,.rk img,.gp img{object-fit:contain;display:block}
+.tile img{width:100%;height:100%}
+img:not([src]){visibility:hidden}
+.meta{display:flex;align-items:center;gap:6px;padding:0 6px 6px 10px}
+.id{font-family:"Archivo Black",sans-serif}
+.tag{font-size:12px;padding:2px 7px;border-radius:999px;background:light-dark(#e9efe9,#24312a);color:var(--mut);white-space:nowrap}
+.tag.anim{background:#ffd23f33;color:light-dark(#7a5a00,#ffd23f)}
+.keep{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:20px;display:grid;place-items:center}
+.tile.cut .keep{background:var(--red);color:#fff;border-color:var(--red)}
+
+.me-on{color:var(--mut);margin:0 0 12px}.me-on b{color:var(--ink)}
+.pick h3{font-size:24px;margin:0 0 4px}.pick p{margin:0 0 12px}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.nm{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
+.pin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pin input{font:inherit;font-size:22px;letter-spacing:.3em;width:9.5em;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.err{color:var(--red);font-weight:600;margin:8px 0 0}
+
+.who{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px}
+.who h3{font-size:18px;margin:0 0 10px}
+.who ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.who li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.who li::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
+.who li.ok::before{background:#2fa36b}.who li.part::before{background:var(--gold)}.who li.wait::before{background:var(--red)}
+.who small{margin-left:auto;color:var(--mut);white-space:nowrap}
+
+.sched{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sched li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.sched li b{display:block;font-size:14px}.sched li small{color:var(--mut)}
+.sched li.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}.sched li.past{opacity:.5}
+
+.round-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0 0 14px}
+.round-h h2{font-size:clamp(28px,5vw,40px)}
+.round-h p{margin:0;color:var(--mut)}
+.matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:420px){.matches{grid-template-columns:minmax(0,1fr)}}
+.match{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.mh{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding:2px 4px 8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.vs{font-family:"Archivo Black",sans-serif;color:var(--mut);font-size:14px}
+.side{border:2px solid var(--line);border-radius:14px;background:transparent;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.side img{width:100%;aspect-ratio:1}
+.side.mine{border-color:var(--gold);background:#ffd23f22}
+.champ{text-align:center;background:var(--pitch);color:#fff;border-radius:22px;padding:28px 16px;margin:0 0 20px}
+.champ h2{font-size:clamp(32px,6vw,52px);color:var(--gold)}
+.champ img{width:min(320px,70vw);aspect-ratio:1;margin:16px auto 0}
+
+.guess{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:14px 16px;margin:0 0 20px}
+.guess h3{font-size:24px;margin:0 0 4px}.guess p{margin:0 0 12px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.gp{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700}
+.gp img{width:100%;aspect-ratio:1}
+.gp.mine{border-color:var(--gold);background:#ffd23f33}
+
+.rnd{margin:0 0 26px}.rnd h3{font-size:22px;margin:0 0 10px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
+.cell{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;border:0;background:transparent;text-align:left;min-height:44px}
+.cell img{width:44px;height:44px;flex:none}
+.cell small{color:var(--mut);margin-left:auto}
+.cell.win{background:light-dark(#0d4a3318,#0d4a3366)}.cell.lose{opacity:.45}
+.cell.tbd{color:var(--mut);font-size:14px}
+.rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:12px 0 18px}
+.rk{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:52px}
+.rk img{width:44px;height:44px}.rk .n{margin-left:auto;font-weight:700}.rk.on{border-color:var(--gold)}.rk.gone{opacity:.5}
+.cutline{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--red);font-weight:700;font-size:14px;margin:6px 0}.cutline::before,.cutline::after{content:"";flex:1;border-top:2px dashed var(--red)}
+
+
+.treewrap{overflow-x:auto;margin:0 -16px;padding:0 16px 12px}
+.treehead,.tree{display:grid;grid-template-columns:repeat(5,minmax(84px,1fr)) minmax(110px,1.3fr) repeat(5,minmax(84px,1fr));gap:8px;min-width:1040px}
+.treehead div{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding:6px 0}
+.treehead div.cur{color:var(--ink)}
+.tree{height:1240px}
+.tc{display:flex;flex-direction:column;justify-content:space-around}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;position:relative}
+.tm.live{border-color:var(--gold)}
+.ts{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;padding:2px 4px;border-radius:7px;font-size:12px;font-weight:700;min-height:34px;text-align:left}
+.ts img{width:28px;height:28px;flex:none}
+.ts small{margin-left:auto;color:var(--mut);font-weight:600}
+.ts.win{background:light-dark(#0d4a3320,#0d4a3370)}.ts.lose{opacity:.38}
+.ts.tbd{color:var(--mut);font-weight:600}
+.fin{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.fin h4{margin:0;text-align:center;font:400 13px "Archivo Black",sans-serif;color:var(--mut)}
+.fin .tm{border-width:2px;border-color:var(--gold)}
+.trophy{text-align:center;background:var(--pitch);color:#fff;border-radius:12px;padding:8px}
+.trophy img{width:72px;height:72px;margin:4px auto;object-fit:contain;display:block}
+.trophy b{color:var(--gold)}
+#viewer{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:16px}
+#viewer.on{display:flex}
+#viewer img{max-width:min(560px,92vw);max-height:68vh;object-fit:contain}
+#viewer .vt{color:#fff;font-family:"Archivo Black",sans-serif;font-size:28px;margin:12px 0 4px}
+#viewer .vc{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#viewer button{border:0;border-radius:12px;min-height:48px;padding:10px 18px;font-weight:700;background:#ffffff22;color:#fff}
+#viewer #vk.on{background:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Sticker of the Year <span>2026</span></h1>
+    <p style="margin:8px 0 0;display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:8px;padding:4px 10px">DEMO · fake data, nothing is saved, the real vote isn’t touched</p>
+    <p id="status">Loading…</p>
+    <nav id="tabs" hidden>
+      <button data-tab="contenders" aria-current="true">Contenders</button>
+      <button data-tab="vote">Vote</button>
+      <button data-tab="tree">Tree</button>
+      <button data-tab="bracket">Results</button>
+      <button data-tab="admin" hidden>Admin</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="gate"></div>
+  <div id="app" hidden>
+    <div id="me"></div>
+    <section id="v-contenders">
+      <div id="c-note"></div>
+      <div class="bar">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="mine">My cuts</button>
+        <button class="chip" data-filter="anim">Animated</button>
+        <span class="count" id="c-count"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <section id="v-vote" hidden></section>
+    <section id="v-tree" hidden></section>
+    <section id="v-bracket" hidden></section>
+    <section id="v-admin" hidden></section>
+  </div>
+</main>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Sticker viewer">
+  <img id="vimg" alt="">
+  <div class="vt" id="vid"></div>
+  <div class="vc">
+    <button id="vprev" aria-label="Previous sticker">‹ Prev</button>
+    <button id="vk" hidden>Cut this one</button>
+    <button id="vnext" aria-label="Next sticker">Next ›</button>
+    <button id="vclose">Close</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<style>
+#demo{position:fixed;left:8px;right:8px;bottom:8px;z-index:25;background:#1a1400;color:#fff;border:2px solid var(--gold);border-radius:14px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 6px 24px #0006;max-width:720px;margin:0 auto}
+#demo b{color:var(--gold);font-size:13px}
+#demo select{font:inherit;font-size:16px;padding:8px;border-radius:10px;min-height:44px;flex:1;min-width:0}
+#demo button{border:0;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:700;background:var(--gold);color:var(--gold-ink)}
+#demo small{color:#ccc;width:100%;font-size:12px}
+main{padding-bottom:150px}
+</style>
+<div id="demo" hidden>
+  <b>DEMO DAY</b>
+  <select id="dday" aria-label="Jump to day">
+    <option value="-1">Sat 19 · before it starts</option>
+    <option value="0" selected>Sun 20 · Elimination</option>
+    <option value="1">Mon 21 · Round of 64 + champion guess</option>
+    <option value="2">Tue 22 · Round of 32</option>
+    <option value="3">Wed 23 · Round of 16</option>
+    <option value="4">Thu 24 · Quarter-finals</option>
+    <option value="5">Fri 25 · Semi-finals</option>
+    <option value="6">Sat 26 · Final + third place</option>
+    <option value="7">Sun 27 · Results revealed</option>
+  </select>
+  <button id="dgo">Go</button>
+  <small>Pick a day and tap Go. The 12 others vote at random. Reloading wipes the demo.</small>
+</div>
+
+<script type="module">
+import { initializeApp } from './demo-fb-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from './demo-fb-auth.js';
+import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, serverTimestamp } from './demo-fb-fs.js';
+
+const fb = initializeApp({
+  apiKey: 'AIzaSyA8Oe_3Pu8PSS3unucfjYcHIob9tVwUx6s',
+  authDomain: 'sticker-of-the-year-2026.firebaseapp.com',
+  projectId: 'sticker-of-the-year-2026',
+  appId: '1:1092488716907:web:1f9f322b7d8bb0cfa5072e'
+});
+const auth = getAuth(fb), db = getFirestore(fb);
+
+/* ---------- constants (must match the database rules) ---------- */
+const DOMAIN = '@voters.sticker-of-the-year-2026.firebaseapp.com';
+const BRACKET = 64, ADMIN = 'nadim';
+const ROUNDS = ['Round of 64','Round of 32','Round of 16','Quarter-finals','Semi-finals','Final day'];
+const T0 = Date.UTC(2026,11,19,22); // Sun 20 Dec 00:00 Beirut
+const DAY = 86400000, t = i => T0 + i*DAY; // t(0) opens, t(1) elimination closes, t(r+1) round r closes
+const SEED = '2026-12-20';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const slugOf = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+
+let NAMES=[], IDS=[], VALID=new Set(), ANIM=new Set(), PAIRS={}, CUT=30, KEY=null;
+const url = {};            // sticker id -> decrypted object URL
+let me=null;               // my slug once signed in & joined
+const joined=new Set(), elim=new Map(), predict=new Map(), rounds=[null,new Map(),new Map(),new Map(),new Map(),new Map(),new Map()];
+let pendingGuess=null, myE={}, myV={}, myPick=null, ready=false, ver=0, filter='all', tab='contenders', voteKey='', pendingName=null;
+
+let tt; function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+let q=Promise.resolve(); function enqueue(fn){q=q.then(fn).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'That round is closed.':'Could not save. Check your connection and try again.')});return q}
+
+/* ---------- unlocking the stickers ---------- */
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function decrypt(buf){const b=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
+async function unlock(){
+  let k=null;
+  const m=location.hash.match(/k=([A-Za-z0-9_-]{43})/);
+  if(m){k=m[1];try{localStorage.setItem('sticker-key',k)}catch{}history.replaceState(null,'',location.pathname+'#contenders')}
+  if(!k){try{k=localStorage.getItem('sticker-key')}catch{}}
+  if(!k)return false;
+  try{
+    KEY=await crypto.subtle.importKey('raw',b64u(k),'AES-GCM',false,['decrypt']);
+    const meta=JSON.parse(new TextDecoder().decode(await decrypt(await (await fetch('meta.bin',{cache:'no-cache'})).arrayBuffer())));
+    NAMES=meta.names;IDS=Array.from({length:meta.count},(_,i)=>'S'+String(i+1).padStart(2,'0'));VALID=new Set(IDS);ANIM=new Set(meta.anim);PAIRS=meta.pairs;CUT=IDS.length-BRACKET;
+    return true;
+  }catch(e){console.error(e);try{localStorage.removeItem('sticker-key')}catch{}return false}
+}
+async function loadImages(){
+  let i=0;const next=async()=>{while(i<IDS.length){const id=IDS[i++];try{
+    const buf=await (await fetch('s/'+id+'.bin')).arrayBuffer();
+    url[id]=URL.createObjectURL(new Blob([await decrypt(buf)],{type:'image/webp'}));
+    document.querySelectorAll(`img[data-s="${id}"]`).forEach(im=>im.src=url[id]);
+  }catch(e){console.error(id,e)}}};
+  await Promise.all([next(),next(),next(),next(),next(),next()]);
+}
+const img=(id,alt='')=>`<img data-s="${id}" ${url[id]?`src="${url[id]}"`:''} alt="${esc(alt)}">`;
+
+/* ---------- schedule & deterministic results ---------- */
+function stage(n=Date.now()){if(n<t(0))return {k:'before',end:t(0)};if(n<t(1))return {k:'elim',end:t(1)};for(let r=1;r<=6;r++)if(n<t(r+1))return {k:'round',r,end:t(r+1)};return {k:'done'}}
+const closedElim=()=>Date.now()>=t(1), closed=r=>Date.now()>=t(r+1);
+const fmtDay=ts=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Beirut',weekday:'short',day:'numeric',month:'short'}).format(new Date(ts));
+function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const cutsOf=p=>Object.keys(p||{}).filter(k=>VALID.has(k)&&p[k]);
+let memo={};function M(k,f){if(memo.v!==ver)memo={v:ver};return k in memo?memo[k]:(memo[k]=f())}
+const elimCounts=()=>M('ec',()=>{const c=new Map(IDS.map(id=>[id,0]));for(const p of elim.values())for(const id of cutsOf(p).slice(0,CUT))c.set(id,c.get(id)+1);return c});
+const tb=id=>hash(SEED+'|tb|'+id);
+const ranking=()=>M('rk',()=>{const c=elimCounts();return IDS.slice().sort((a,b)=>c.get(a)-c.get(b)||tb(a)-tb(b))});
+const entrants=()=>M('en',()=>ranking().slice(0,BRACKET).sort((a,b)=>hash(SEED+'|draw|'+a)-hash(SEED+'|draw|'+b)));
+function tally(m,r){let a=0,b=0;for(const v of rounds[r].values()){const x=v[m.key];if(x===m.a)a++;else if(x===m.b)b++}return {a,b}}
+function winner(m,r){if(!closed(r)||!m.a||!m.b)return;const x=tally(m,r);if(x.a!==x.b)return x.a>x.b?m.a:m.b;const c=elimCounts();if(c.get(m.a)!==c.get(m.b))return c.get(m.a)<c.get(m.b)?m.a:m.b;return tb(m.a)<tb(m.b)?m.a:m.b}
+function matchesFor(r){return M('m'+r,()=>{if(!closedElim())return [];if(r===1){const e=entrants(),o=[];for(let i=0;i<BRACKET/2;i++)o.push({key:'r1m'+i,a:e[2*i],b:e[2*i+1]});return o}const p=matchesFor(r-1),o=[];for(let i=0;i<Math.floor(p.length/2);i++)o.push({key:'r'+r+'m'+i,a:winner(p[2*i],r-1),b:winner(p[2*i+1],r-1)});
+  if(r===6)o.push({key:'r6m1',a:loser(p[0],5),b:loser(p[1],5),third:true});return o})}
+function loser(m,r){const w=winner(m,r);return w?(w===m.a?m.b:m.a):undefined}
+function alive(){if(!closedElim())return null;const s=new Set(entrants());for(let r=1;r<=6&&closed(r);r++)for(const m of matchesFor(r)){const w=winner(m,r);if(w)s.delete(w===m.a?m.b:m.a)}return s}
+const champion=()=>closed(6)?winner(matchesFor(6)[0],6):null;
+const podium=()=>closed(6)?[winner(matchesFor(6)[0],6),loser(matchesFor(6)[0],6),winner(matchesFor(6)[1],6)]:null;
+const POT=20, PRIZES=[null,150,100]; // champion takes the whole pot
+function payout(){
+  const pod=podium();if(!pod)return null;const pot=POT*NAMES.length;
+  for(let i=0;i<3;i++){const hit=NAMES.filter(n=>predict.get(slugOf(n))===pod[i]);
+    if(hit.length){const prize=i===0?pot:PRIZES[i];return {place:i,sticker:pod[i],names:hit,each:Math.round(prize/hit.length*100)/100,ngo:pot-prize}}}
+  return {place:-1,names:[],each:0,ngo:pot};
+}
+const PLACE=['the champion','the runner-up','third place'];
+const prizeRules=()=>`Everyone puts in $${POT}, so the pot is <b>$${POT*NAMES.length}</b>. Guess the champion: <b>$${POT*NAMES.length}</b>. If nobody does, guessing the runner-up wins <b>$${PRIZES[1]}</b>, and if nobody guessed that either, guessing third place wins <b>$${PRIZES[2]}</b>. Whatever isn’t won goes to an NGO. Several right guesses split the prize.`;
+const nameOf=s=>NAMES.find(n=>slugOf(n)===s)||s;
+const isAdmin=()=>me===ADMIN;
+
+/* ---------- sign-in gate ---------- */
+function showGate(html){$('#gate').innerHTML=html;$('#gate').hidden=false;$('#app').hidden=true;$('#tabs').hidden=true}
+function gateLocked(){$('#status').textContent='Private competition';showGate('<div class="note warn"><h3 style="font-size:24px;margin:0 0 6px">Open the link from the WhatsApp group</h3><p style="margin:0">The stickers are locked. They only unlock when you open the site from the link in our WhatsApp group.</p></div>')}
+function gateNames(){
+  $('#status').textContent='Tap your name to get in';
+  showGate(`<div class="note warn pick"><h3>Who are you?</h3><p>Tap your name. The first time, you’ll choose a 6-digit PIN.</p><div class="names">${NAMES.map(n=>`<button class="nm" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`);
+}
+function gatePin(n){
+  pendingName=n;
+  showGate(`<div class="note warn pick"><h3>${esc(n)}</h3><p>Enter your 6-digit PIN. If it’s your first time, choose one now and remember it, you’ll need it on any other phone.</p>
+  <form id="pinf" class="pin"><input id="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" aria-label="6-digit PIN" required><button class="big">Enter</button></form>
+  <p class="err" id="pinerr" hidden></p><button class="link" data-act="back">Not ${esc(n.split(' ')[0])}? Go back</button></div>`);
+  setTimeout(()=>$('#pin')?.focus(),50);
+}
+async function submitPin(){
+  const pin=$('#pin').value.trim(),err=$('#pinerr');
+  if(!/^\d{6}$/.test(pin)){err.textContent='The PIN is 6 digits.';err.hidden=false;return}
+  const email=slugOf(pendingName)+DOMAIN;err.hidden=true;$('#pinf button').disabled=true;
+  try{await signInWithEmailAndPassword(auth,email,pin)}
+  catch(e){
+    if(e.code==='auth/invalid-credential'||e.code==='auth/user-not-found'||e.code==='auth/wrong-password'||e.code==='auth/invalid-login-credentials'){
+      try{await createUserWithEmailAndPassword(auth,email,pin);toast('PIN set. Welcome!')}
+      catch(e2){err.textContent=e2.code==='auth/email-already-in-use'?'Wrong PIN. Try again, or ask Nadim to reset it.':'Something went wrong ('+e2.code+').';err.hidden=false}
+    }else if(e.code==='auth/too-many-requests'){err.textContent='Too many tries. Wait a few minutes.';err.hidden=false}
+    else{err.textContent='Something went wrong ('+e.code+').';err.hidden=false}
+  }
+  const b=$('#pinf button');if(b)b.disabled=false;
+}
+async function ensureJoined(s){
+  const ref=doc(db,'joined',s);
+  try{const g=await getDoc(ref);if(g.exists())return true}catch{}
+  try{await setDoc(ref,{at:serverTimestamp()});return true}catch(e){console.error(e);return false}
+}
+
+/* ---------- data ---------- */
+let unsubs=[];
+function subscribe(){
+  unsubs.forEach(u=>u());unsubs=[];
+  const sub=(path,fn)=>unsubs.push(onSnapshot(collection(db,...path),s=>{fn(s);ver++;render()},e=>console.error(path,e)));
+  sub(['joined'],s=>{joined.clear();s.docs.forEach(d=>joined.add(d.id))});
+  // Until a deadline passes, friends may only read their own cuts and guess; Nadim sees everything.
+  const subOwn=(col,fn)=>unsubs.push(onSnapshot(doc(db,col,me),d=>{fn(d.exists()?[{id:me,data:()=>d.data()}]:[],d.metadata);ver++;render()},e=>console.error(col,e)));
+  const elimFn=(docs,md)=>{elim.clear();docs.forEach(d=>elim.set(d.id,d.data().p||{}));if(!md.hasPendingWrites)myE={...(elim.get(me)||{})}};
+  const predFn=(docs,md)=>{predict.clear();docs.forEach(d=>predict.set(d.id,d.data().pick));if(!md.hasPendingWrites)myPick=predict.get(me)||null};
+  if(isAdmin()||Date.now()>=t(1))sub(['elim'],s=>elimFn(s.docs,s.metadata));else subOwn('elim',elimFn);
+  if(Date.now()>=t(7))sub(['predict'],s=>predFn(s.docs,s.metadata));else subOwn('predict',predFn);
+  for(let r=1;r<=6;r++)sub(['rounds',String(r),'ballots'],s=>{rounds[r].clear();s.docs.forEach(d=>rounds[r].set(d.id,d.data().v||{}));if(!s.metadata.hasPendingWrites){const v={};for(let k=1;k<=6;k++)Object.assign(v,rounds[k].get(me)||{});myV=v}});
+}
+
+/* ---------- tabs & render ---------- */
+function setTab(x){
+  if(x==='admin'&&!isAdmin())x='contenders';
+  if(!['contenders','vote','tree','bracket','admin'].includes(x))x='contenders';
+  tab=x;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===x));
+  for(const v of ['contenders','vote','tree','bracket','admin'])$('#v-'+v).hidden=v!==x;
+  if(location.hash!=='#'+x)history.replaceState(null,'','#'+x);
+  render();
+}
+addEventListener('hashchange',()=>{if(ready)setTab(location.hash.slice(1))});
+
+function render(){
+  if(!ready)return;
+  renderStatus();renderMe();renderContenders();
+  if(tab==='vote')renderVote();if(tab==='tree')renderTree();if(tab==='bracket')renderBracket();if(tab==='admin')renderAdmin();
+}
+function stageUids(g){if(g.k==='elim')return new Set([...elim].filter(([,p])=>cutsOf(p).length).map(([u])=>u));if(g.k==='round')return new Set([...rounds[g.r]].filter(([,v])=>Object.keys(v).some(k=>k.startsWith('r'+g.r+'m'))).map(([u])=>u));return new Set()}
+function renderStatus(){
+  const s=$('#status'),g=stage(),n=Date.now(),N=NAMES.length;
+  if(g.k==='before')s.innerHTML='The elimination round opens <b>'+fmtDay(t(0))+'</b> · <b>'+joined.size+'/'+N+'</b> have joined';
+  else if(g.k==='elim')s.innerHTML='<b>Elimination round</b> · closes at midnight, in <b>'+left(g.end-n)+'</b> · '+(isAdmin()?'<b>'+stageUids(g).size+'/'+N+'</b> have voted':'<b>'+joined.size+'/'+N+'</b> have joined');
+  else if(g.k==='round')s.innerHTML='<b>'+ROUNDS[g.r-1]+'</b> · closes at midnight, in <b>'+left(g.end-n)+'</b> · <b>'+stageUids(g).size+'/'+N+'</b> have voted';
+  else s.innerHTML='It’s decided: <b>'+esc(champion()||'')+'</b> is the Sticker of the Year 2026';
+}
+function renderMe(){$('#me').innerHTML=`<div class="me-on">Voting as <b>${esc(nameOf(me))}</b> <button class="link" data-act="signout">Not you?</button></div>`}
+function schedHTML(){
+  const g=stage(),cur=g.k==='before'?-1:g.k==='elim'?0:g.k==='round'?g.r:7;
+  return '<ul class="sched">'+['Elimination',...ROUNDS].map((n,i)=>`<li class="${i===cur?'now':i<cur?'past':''}"><b>${n}</b><small>${fmtDay(t(i))} · until midnight</small></li>`).join('')+'</ul>';
+}
+function whoHTML(){
+  const g=stage();if(g.k!=='elim'&&g.k!=='round'&&g.k!=='before')return '';
+  const ms=g.k==='round'?matchesFor(g.r):null;
+  const rows=NAMES.map(n=>{const s=slugOf(n);let st,c;
+    if(!joined.has(s)){st='not joined';c='nj'}
+    else if(g.k==='before'){st='joined';c='ok'}
+    else if(g.k==='elim'&&!isAdmin()&&s!==me){st='joined';c='ok'}
+    else if(g.k==='elim'){const k=cutsOf(elim.get(s)).length;st=k?Math.min(k,CUT)+'/'+CUT+' cut':'waiting';c=k>=CUT?'ok':k?'part':'wait'}
+    else{const v=rounds[g.r].get(s)||{},k=ms.filter(m=>v[m.key]===m.a||v[m.key]===m.b).length;const showG=g.r===1&&s===me;st=(k===ms.length?'done':k?k+'/'+ms.length:'waiting')+(showG?(predict.get(s)?' · guessed':' · no guess'):'');c=k===ms.length&&(!showG||predict.get(s))?'ok':k?'part':'wait'}
+    return `<li class="${c}"><span>${esc(n)}</span><small>${st}</small></li>`}).join('');
+  return `<div class="who"><h3>${g.k==='before'||(g.k==='elim'&&!isAdmin())?'Who has joined':'Who has voted · '+(g.k==='elim'?'Elimination':ROUNDS[g.r-1])}</h3><ul>${rows}</ul></div>`;
+}
+
+/* contenders */
+function buildGrid(){
+  $('#grid').innerHTML=IDS.map(id=>`<div class="tile" data-id="${id}"><button class="open" data-view="${id}" aria-label="View ${id}">${img(id,'Sticker '+id)}</button>
+  <div class="meta"><span class="id">${id}</span>${ANIM.has(id)?'<span class="tag anim">animated</span>':''}${PAIRS[id]?'<span class="tag">pair '+PAIRS[id]+'</span>':''}<span class="tag cuts" hidden></span><button class="keep" data-cut="${id}" aria-label="Cut ${id}" hidden>✕</button></div></div>`).join('');
+}
+function renderContenders(){
+  const g=stage(),voting=g.k==='elim',mine=new Set(cutsOf(myE)),al=alive();
+  $('#c-note').innerHTML=voting?`<div class="note"><b>Elimination round, until midnight.</b> Tap ✕ on the <b>${CUT}</b> stickers you’d cut. The ${CUT} with the most cuts are out, and the other ${BRACKET} go into the bracket tomorrow. Tap a sticker to see it full size.</div>`
+    :g.k==='before'?`<div class="note">Here are all ${IDS.length} contenders. The elimination round opens on <b>${fmtDay(t(0))}</b>: you’ll cut ${CUT}, and the ${BRACKET} survivors go into the bracket.</div>`
+    :'<div class="note">The elimination round is over. Faded stickers are out, and each sticker shows how many cuts it got. The full ranking with the cut line is at the bottom of <b>Bracket</b>. Head to <b>Vote</b>.</div>';
+  document.querySelectorAll('.tile').forEach(el=>{const id=el.dataset.id,k=mine.has(id);
+    el.classList.toggle('cut',k&&voting);el.classList.toggle('out',!!al&&!al.has(id));
+    const b=el.querySelector('.keep');b.hidden=!voting;b.setAttribute('aria-pressed',k);
+    const ct=el.querySelector('.cuts');ct.hidden=!closedElim();if(closedElim()){const n=elimCounts().get(id);ct.textContent=n+' cut'+(n===1?'':'s')}
+    el.hidden=!(filter==='all'||(filter==='mine'&&k)||(filter==='anim'&&ANIM.has(id)))});
+  $('#c-count').textContent=voting?'You cut '+mine.size+' / '+CUT:al?al.size+' still in':IDS.length+' stickers';
+}
+function toggleCut(id){
+  if(stage().k!=='elim'){toast('Cutting is only open on elimination day');return}
+  const on=!myE[id];if(on&&cutsOf(myE).length>=CUT){toast('You’ve cut '+CUT+' already. Un-cut one to swap.');return}
+  myE={...myE,[id]:on?1:0};render();
+  enqueue(()=>setDoc(doc(db,'elim',me),{p:{[id]:on?1:0}},{merge:true}));
+}
+
+/* vote */
+function guessHTML(){
+  const g=stage();if(!closedElim())return '';
+  const open=g.k==='round'&&g.r===1,e=entrants().slice().sort();
+  if(open&&myPick)return `<div class="guess"><h3>Your champion guess: ${myPick}</h3><div style="display:flex;gap:12px;align-items:center"><div class="gp mine" style="width:96px">${img(myPick)}${myPick}</div><p style="margin:0">Locked in for good. Guesses stay secret, nobody can see anyone else’s, and they’re all revealed after the final on Saturday night. ${prizeRules()}</p></div></div>`;
+  if(open)return `<div class="guess"><h3>Guess the champion</h3><p>Pick the sticker you think will win the whole thing. <b>You get one guess and can’t change it</b>, and guesses close at midnight tonight. Nobody sees anyone else’s guess until the final is over. ${prizeRules()}</p>
+    ${pendingGuess?`<div class="note warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="gp mine" style="width:80px">${img(pendingGuess)}${pendingGuess}</div><b style="flex:1;min-width:160px">Lock in ${pendingGuess} as your champion? You can’t change it afterwards.</b><button class="big" data-act="lockguess">Lock it in</button><button class="link" data-act="cancelguess">Cancel</button></div>`:''}
+    <div class="gg">${e.map(id=>`<button class="gp ${pendingGuess===id?'mine':''}" data-guess="${id}" aria-pressed="${pendingGuess===id}">${img(id)}${id}</button>`).join('')}</div></div>`;
+  if(!closed(6))return `<div class="who"><h3>Champion guesses · secret until the final</h3><p style="margin:0">${myPick?`Your guess: <b>${myPick}</b>${alive()&&!alive().has(myPick)?' (already knocked out)':''}. `:'You didn’t make a guess. '}Everyone’s guesses are revealed after the final, at midnight on Saturday 26 Dec.</p></div>`;
+  const ch=champion(),rows=NAMES.map(n=>{const p=predict.get(slugOf(n));return `<li class="${p&&ch?(p===ch?'ok':'wait'):p?'part':'nj'}"><span>${esc(n)}</span><small>${p?p+(ch&&p===ch?' · winner!':''):'no guess'}</small></li>`}).join('');
+  const pay=payout(),res=pay?(pay.place<0?`<p style="margin:0 0 10px">Nobody guessed the top three, so the whole $${pay.ngo} goes to the NGO.</p>`:`<p style="margin:0 0 10px"><b>${pay.names.map(esc).join(', ')}</b> guessed ${PLACE[pay.place]} (${pay.sticker}) and win${pay.names.length>1?' $'+pay.each+' each':'s $'+pay.each}.${pay.ngo?' $'+pay.ngo+' goes to the NGO.':''}</p>`):`<p style="margin:0 0 10px;color:var(--mut)">${prizeRules()}</p>`;
+  return `<div class="who"><h3>Champion guesses${ch?'':' · locked'}</h3>${res}<ul>${rows}</ul></div>`;
+}
+function renderVote(){
+  const el=$('#v-vote'),g=stage();
+  if(g.k!=='round'){voteKey='';
+    if(g.k==='done'){const [w,r2,r3]=podium();el.innerHTML=`<div class="champ"><p>Sticker of the Year 2026</p><h2>${w}</h2>${img(w,'Winning sticker')}<p>Runner-up <b>${r2}</b> · Third place <b>${r3}</b></p></div>${guessHTML()}${schedHTML()}`;return}
+    el.innerHTML=`<div class="note">${g.k==='elim'?`<b>Today is the elimination round.</b> Go to <b>Contenders</b> and cut ${CUT} stickers before midnight. Tomorrow the ${BRACKET} survivors are drawn into 32 matches here, and you’ll guess the champion.`:`The competition starts on <b>${fmtDay(t(0))}</b>. Here’s the schedule.`}</div>${schedHTML()}${whoHTML()}`;return}
+  const r=g.r,ms=matchesFor(r),k=r+':'+ms.map(m=>m.a+m.b).join()+':'+(myPick||'')+':'+(pendingGuess||'');
+  if(k!==voteKey){voteKey=k;
+    el.innerHTML=`<div class="round-h"><h2>${ROUNDS[r-1]}</h2><p id="vprog"></p></div>${guessHTML()}<div id="schedbox"></div><div id="whobox"></div>
+    <div class="matches">${ms.map((m,i)=>`<div class="match" data-m="${m.key}"><div class="mh"><span>${m.third?'Third-place match':r===6?'The final':'Match '+(i+1)}</span><span data-t></span></div><div class="pair">${side(m,m.a)}<span class="vs">VS</span>${side(m,m.b)}</div></div>`).join('')}</div>`}
+  let done=0;
+  for(const m of ms){const card=el.querySelector(`[data-m="${m.key}"]`);if(!card)continue;const mv=myV[m.key];if(mv===m.a||mv===m.b)done++;
+    card.querySelectorAll('.side').forEach(b=>{b.classList.toggle('mine',b.dataset.pick===mv);b.setAttribute('aria-pressed',b.dataset.pick===mv)});
+    const x=tally(m,r);card.querySelector('[data-t]').textContent=(x.a+x.b)+' vote'+(x.a+x.b===1?'':'s')+' in'}
+  $('#schedbox').innerHTML=schedHTML();$('#whobox').innerHTML=whoHTML();
+  $('#vprog').textContent='You’ve voted '+done+' of '+ms.length+' · closes at midnight, in '+left(g.end-Date.now());
+}
+const side=(m,id)=>`<button class="side" data-vote="${m.key}" data-pick="${id}" aria-label="Vote ${id}">${img(id,'Sticker '+id)}<b>${id}</b></button>`;
+function castVote(key,id){
+  const g=stage();if(g.k!=='round'||!key.startsWith('r'+g.r+'m')){toast('This round is closed');return}
+  myV={...myV,[key]:id};render();
+  enqueue(()=>setDoc(doc(db,'rounds',String(g.r),'ballots',me),{v:{[key]:id}},{merge:true}));
+}
+function guess(id){
+  const g=stage();if(!(g.k==='round'&&g.r===1)){toast('Guesses are closed');return}
+  if(myPick){toast('Your guess is already locked: '+myPick);return}
+  pendingGuess=id;voteKey='';render();
+}
+async function lockGuess(){
+  const id=pendingGuess,g=stage();if(!id||myPick)return;
+  if(!(g.k==='round'&&g.r===1)){toast('Guesses are closed');return}
+  try{await setDoc(doc(db,'predict',me),{pick:id});myPick=id;pendingGuess=null;voteKey='';render();toast('Locked in: '+id)}
+  catch(e){console.error(e);toast('Could not save your guess. If you already locked one in, it stays as it is.')}
+}
+
+/* bracket */
+function elimHTML(title,intro){
+  const c=elimCounts(),rk=ranking();
+  return `<h3 style="font-size:24px;margin:26px 0 6px">${title}</h3><p style="margin:0 0 4px">${intro}</p><div class="rank">${rk.map((id,i)=>(i===BRACKET?`<div class="cutline">Cut line · the ${rk.length-BRACKET} below are out</div>`:'')+`<button class="rk ${i<BRACKET?'on':'gone'}" data-view="${id}" style="text-align:left">${img(id)}<b>${i+1}. ${id}</b><span class="n">${c.get(id)} cut${c.get(id)===1?'':'s'}</span></button>`).join('')}</div>`;
+}
+function renderTree(){
+  const el=$('#v-tree'),g=stage(),cur=g.k==='round'?g.r:g.k==='done'?7:0;
+  const counts=[32,16,8,4,2,1];
+  const ms=r=>{const m=matchesFor(r);return m.length?m:Array.from({length:counts[r-1]},(_,i)=>({key:'r'+r+'m'+i}))};
+  const slot=(id,m,r,n)=>{if(!id)return '<div class="ts tbd">—</div>';const w=winner(m,r);return `<button class="ts ${w?(w===id?'win':'lose'):''}" data-view="${id}">${img(id)}<span>${id}</span>${n!=null?'<small>'+n+'</small>':''}</button>`};
+  const box=(m,r)=>{const c=closed(r)&&m.a&&m.b,x=c?tally(m,r):null;return `<div class="tm ${r===cur?'live':''}">${slot(m.a,m,r,x&&x.a)}${slot(m.b,m,r,x&&x.b)}</div>`};
+  const col=(r,side)=>{const all=r===6?[]:ms(r),h=all.length/2,part=side==='L'?all.slice(0,h):all.slice(h);return `<div class="tc">${part.map(m=>box(m,r)).join('')}</div>`};
+  const f=ms(6),ch=champion();
+  const center=`<div class="fin">${ch?`<div class="trophy">Champion${img(ch)}<b>${ch}</b></div>`:''}<h4>Final</h4>${box(f[0]||{key:'r6m0'},6)}<h4>Third place</h4>${box(f[1]||{key:'r6m1'},6)}</div>`;
+  const names=['R64','R32','R16','QF','SF'];
+  const head=[...names.map((n,i)=>[n,i+1]),['Final',6],...names.slice().reverse().map((n,i)=>[n,5-i])].map(([n,r])=>`<div class="${r===cur?'cur':''}">${n}</div>`).join('');
+  el.innerHTML=`${closedElim()?'':'<div class="note">The tree fills in automatically when the elimination round closes. Until then, here’s the empty bracket.</div>'}
+  <p style="color:var(--mut);margin:0 0 8px">Swipe sideways to see both halves. Tap a sticker to see it full size. Numbers are votes, shown once a round closes.</p>
+  <div class="treewrap"><div class="treehead">${head}</div><div class="tree">${[1,2,3,4,5].map(r=>col(r,'L')).join('')}${center}${[5,4,3,2,1].map(r=>col(r,'R')).join('')}</div></div>`;
+}
+function renderBracket(){
+  const el=$('#v-bracket'),g=stage();
+  if(!closedElim()){el.innerHTML='<div class="note">The draw happens automatically when the elimination round closes at midnight. All 32 first-round matches will show here.</div>'+schedHTML();return}
+  let h=schedHTML();const last=g.k==='done'?6:g.r;
+  for(let r=last;r>=1;r--){const c=closed(r);h+=`<div class="rnd"><h3>${r===6?'Final &amp; third-place match':ROUNDS[r-1]}${c?'':' · voting now'}</h3><div class="rows">${matchesFor(r).map(m=>{const w=winner(m,r),x=c?tally(m,r):null;return `<div class="row">${cell(m.a,w,x&&x.a)}${cell(m.b,w,x&&x.b)}</div>`}).join('')}</div></div>`}
+  h+=elimHTML('Elimination results',`Total cuts from all ${elimUids().size} voters, fewest at the top. Ties at the line went to a fixed coin toss.`);
+  el.innerHTML=h;
+}
+function elimUids(){return new Set([...elim].filter(([,p])=>cutsOf(p).length).map(([u])=>u))}
+function cell(id,w,n){if(!id)return '<div class="cell tbd">To be decided</div>';return `<button class="cell ${w?(w===id?'win':'lose'):''}" data-view="${id}">${img(id)}<b>${id}</b>${n!=null?'<small>'+n+'</small>':''}</button>`}
+
+/* admin (Nadim only; the data itself is protected by the database rules) */
+function renderAdmin(){
+  if(!isAdmin()){$('#v-admin').innerHTML='';return}
+  const c=elimCounts(),rk=ranking();
+  $('#v-admin').innerHTML=`${elimHTML(closedElim()?'Elimination results':'Live elimination standings',`${elimUids().size}/${NAMES.length} have cut. Fewest cuts at the top; the ${BRACKET} above the line go through.`)}
+  <h2 style="font-size:28px">Champion guesses</h2>${closed(6)?`<div class="who"><ul>${NAMES.map(n=>`<li class="${predict.get(slugOf(n))?'ok':'nj'}"><span>${esc(n)}</span><small>${predict.get(slugOf(n))||'—'}</small></li>`).join('')}</ul></div>`:'<p>Secret until the final closes, for you too. Everyone’s guesses appear here and on the Vote tab at midnight on Saturday 26 Dec.</p>'}
+  <p style="color:var(--mut)">To reset someone’s PIN, delete their user in Firebase → Authentication. They can then pick their name again and choose a new PIN.</p>`;
+}
+
+/* viewer */
+let vi=0;
+function openViewer(id){vi=IDS.indexOf(id);showV();$('#viewer').classList.add('on');$('#vclose').focus()}
+function showV(){const id=IDS[vi];$('#vimg').src=url[id]||'';$('#vid').textContent=id+(ANIM.has(id)?' · animated':'');const vk=$('#vk');vk.hidden=stage().k!=='elim';vk.textContent=myE[id]?'✕ Cut':'Cut this one';vk.classList.toggle('on',!!myE[id])}
+const closeV=()=>$('#viewer').classList.remove('on');
+$('#vprev').onclick=()=>{vi=(vi+IDS.length-1)%IDS.length;showV()};
+$('#vnext').onclick=()=>{vi=(vi+1)%IDS.length;showV()};
+$('#vclose').onclick=closeV;
+$('#vk').onclick=()=>{toggleCut(IDS[vi]);showV()};
+$('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')closeV()});
+addEventListener('keydown',e=>{if(!$('#viewer').classList.contains('on'))return;if(e.key==='Escape')closeV();if(e.key==='ArrowLeft')$('#vprev').click();if(e.key==='ArrowRight')$('#vnext').click()});
+
+/* events */
+document.addEventListener('submit',e=>{if(e.target.id==='pinf'){e.preventDefault();submitPin()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab)return setTab(d.tab);
+  if(d.filter){filter=d.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b));return render()}
+  if(d.cut)return toggleCut(d.cut);
+  if(d.view)return openViewer(d.view);
+  if(d.vote)return castVote(d.vote,d.pick);
+  if(d.guess)return guess(d.guess);
+  if(d.act==='lockguess')return lockGuess();
+  if(d.act==='cancelguess'){pendingGuess=null;voteKey='';return render()}
+  if(d.name)return gatePin(d.name);
+  if(d.act==='back')return gateNames();
+  if(d.act==='signout'){unsubs.forEach(u=>u());unsubs=[];ready=false;me=null;signOut(auth);return}
+});
+
+/* refresh as deadlines pass */
+let lastStage='';
+setInterval(()=>{if(!ready)return;const g=stage(),k=g.k+(g.r||'');if(k!==lastStage){lastStage=k;ver++;voteKey='';subscribe();render()}else{renderStatus();if(tab==='vote'&&g.k==='round')renderVote()}},30000);
+
+/* ---------- DEMO helpers ---------- */
+const OTHERS=()=>NAMES.map(slugOf).filter(s=>s!==me);
+const rnd=n=>Math.floor(Math.random()*n);
+const put=(path,data)=>{if(!window.__store.has(path))window.__store.set(path,data)};
+function setDay(i){window.__shift=0;const target=(i<0?t(0)-2*3600000:t(i)+3600000);window.__shift=target-Date.now()}
+function refresh(){ver++;voteKey='';memo={};if(ready)subscribe();render()}
+function fake(i,share){
+  const who=OTHERS().filter(()=>Math.random()<share);
+  OTHERS().forEach(s=>put('joined/'+s,{at:1}));
+  if(i===0){const w=IDS.map(id=>[id,Math.random()+(hash(id)%7)/7]);
+    for(const s of who){const pool=w.map(([id,b])=>[id,b*Math.random()]).sort((a,b)=>b[1]-a[1]).slice(0,CUT);const p={};pool.forEach(([id])=>p[id]=1);put('elim/'+s,{p})}}
+  else{const ms=matchesFor(i);
+    for(const s of who){const v={};ms.forEach(m=>{if(m.a&&m.b)v[m.key]=Math.random()<.5?m.a:m.b});put('rounds/'+i+'/ballots/'+s,{v})}
+    if(i===1){const e=entrants();for(const s of who)put('predict/'+s,{pick:e[rnd(e.length)]})}}
+  window.__notify();
+}
+async function goDay(target){
+  if(!ready){toast('Sign in first (any name, any 6-digit PIN)');return}
+  for(let i=0;i<Math.min(target,7);i++){setDay(i);refresh();await new Promise(r=>setTimeout(r,30));fake(i,1);await new Promise(r=>setTimeout(r,60));refresh()}
+  setDay(target);refresh();await new Promise(r=>setTimeout(r,30));
+  if(target>=0&&target<=6)fake(target,.5);
+  await new Promise(r=>setTimeout(r,80));lastStage='';refresh();toast('Jumped to '+$('#dday').selectedOptions[0].textContent);
+}
+$('#dgo').onclick=()=>goDay(+$('#dday').value);
+$('#demo').hidden=false;
+setDay(0);
+
+/* boot */
+(async()=>{
+  if(!await unlock())return gateLocked();
+  loadImages();
+  onAuthStateChanged(auth,async u=>{
+    const s=u&&u.email&&u.email.endsWith(DOMAIN)?u.email.slice(0,-DOMAIN.length):null;
+    if(!s||!NAMES.some(n=>slugOf(n)===s)){me=null;ready=false;return gateNames()}
+    $('#status').textContent='Signing you in…';
+    if(!await ensureJoined(s)){showGate('<div class="note warn">Could not sign you in. Check your connection and reload.</div>');return}
+    me=s;myE={};myV={};myPick=null;
+    $('#gate').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;
+    $('#tabs [data-tab=admin]').hidden=me!==ADMIN;
+    if(!$('#grid').children.length)buildGrid();
+    ready=true;const g=stage();lastStage=g.k+(g.r||'');ver++;
+    subscribe();setTab(location.hash.slice(1)||'contenders');
+  });
+})();
+</script>
+</body>
+</html>
