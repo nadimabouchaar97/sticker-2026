@@ -326,7 +326,7 @@ function subscribe(){
   const elimFn=(docs,md)=>{elim.clear();docs.forEach(d=>elim.set(d.id,d.data().p||{}));if(!md.hasPendingWrites)myE={...(elim.get(me)||{})}};
   const predFn=(docs,md)=>{predict.clear();docs.forEach(d=>predict.set(d.id,d.data().pick));if(!md.hasPendingWrites)myPick=predict.get(me)||null};
   if(isAdmin()||Date.now()>=t(1))sub(['elim'],s=>elimFn(s.docs,s.metadata));else subOwn('elim',elimFn);
-  if(isAdmin()||Date.now()>=t(2))sub(['predict'],s=>predFn(s.docs,s.metadata));else subOwn('predict',predFn);
+  if(Date.now()>=t(7))sub(['predict'],s=>predFn(s.docs,s.metadata));else subOwn('predict',predFn);
   for(let r=1;r<=6;r++)sub(['rounds',String(r),'ballots'],s=>{rounds[r].clear();s.docs.forEach(d=>rounds[r].set(d.id,d.data().v||{}));if(!s.metadata.hasPendingWrites){const v={};for(let k=1;k<=6;k++)Object.assign(v,rounds[k].get(me)||{});myV=v}});
 }
 
@@ -367,7 +367,7 @@ function whoHTML(){
     else if(g.k==='before'){st='joined';c='ok'}
     else if(g.k==='elim'&&!isAdmin()&&s!==me){st='joined';c='ok'}
     else if(g.k==='elim'){const k=cutsOf(elim.get(s)).length;st=k?Math.min(k,CUT)+'/'+CUT+' cut':'waiting';c=k>=CUT?'ok':k?'part':'wait'}
-    else{const v=rounds[g.r].get(s)||{},k=ms.filter(m=>v[m.key]===m.a||v[m.key]===m.b).length;const showG=g.r===1&&(isAdmin()||s===me);st=(k===ms.length?'done':k?k+'/'+ms.length:'waiting')+(showG?(predict.get(s)?' · guessed':' · no guess'):'');c=k===ms.length&&(!showG||predict.get(s))?'ok':k?'part':'wait'}
+    else{const v=rounds[g.r].get(s)||{},k=ms.filter(m=>v[m.key]===m.a||v[m.key]===m.b).length;const showG=g.r===1&&s===me;st=(k===ms.length?'done':k?k+'/'+ms.length:'waiting')+(showG?(predict.get(s)?' · guessed':' · no guess'):'');c=k===ms.length&&(!showG||predict.get(s))?'ok':k?'part':'wait'}
     return `<li class="${c}"><span>${esc(n)}</span><small>${st}</small></li>`}).join('');
   return `<div class="who"><h3>${g.k==='before'||(g.k==='elim'&&!isAdmin())?'Who has joined':'Who has voted · '+(g.k==='elim'?'Elimination':ROUNDS[g.r-1])}</h3><ul>${rows}</ul></div>`;
 }
@@ -400,10 +400,11 @@ function toggleCut(id){
 function guessHTML(){
   const g=stage();if(!closedElim())return '';
   const open=g.k==='round'&&g.r===1,e=entrants().slice().sort();
-  if(open&&myPick)return `<div class="guess"><h3>Your champion guess: ${myPick}</h3><div style="display:flex;gap:12px;align-items:center"><div class="gp mine" style="width:96px">${img(myPick)}${myPick}</div><p style="margin:0">Locked in for good. Everyone’s guesses are revealed at midnight. ${prizeRules()}</p></div></div>`;
-  if(open)return `<div class="guess"><h3>Guess the champion</h3><p>Pick the sticker you think will win the whole thing. <b>You get one guess and can’t change it</b>, and guesses close at midnight tonight. ${prizeRules()}</p>
+  if(open&&myPick)return `<div class="guess"><h3>Your champion guess: ${myPick}</h3><div style="display:flex;gap:12px;align-items:center"><div class="gp mine" style="width:96px">${img(myPick)}${myPick}</div><p style="margin:0">Locked in for good. Guesses stay secret, nobody can see anyone else’s, and they’re all revealed after the final on Saturday night. ${prizeRules()}</p></div></div>`;
+  if(open)return `<div class="guess"><h3>Guess the champion</h3><p>Pick the sticker you think will win the whole thing. <b>You get one guess and can’t change it</b>, and guesses close at midnight tonight. Nobody sees anyone else’s guess until the final is over. ${prizeRules()}</p>
     ${pendingGuess?`<div class="note warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="gp mine" style="width:80px">${img(pendingGuess)}${pendingGuess}</div><b style="flex:1;min-width:160px">Lock in ${pendingGuess} as your champion? You can’t change it afterwards.</b><button class="big" data-act="lockguess">Lock it in</button><button class="link" data-act="cancelguess">Cancel</button></div>`:''}
     <div class="gg">${e.map(id=>`<button class="gp ${pendingGuess===id?'mine':''}" data-guess="${id}" aria-pressed="${pendingGuess===id}">${img(id)}${id}</button>`).join('')}</div></div>`;
+  if(!closed(6))return `<div class="who"><h3>Champion guesses · secret until the final</h3><p style="margin:0">${myPick?`Your guess: <b>${myPick}</b>${alive()&&!alive().has(myPick)?' (already knocked out)':''}. `:'You didn’t make a guess. '}Everyone’s guesses are revealed after the final, at midnight on Saturday 26 Dec.</p></div>`;
   const ch=champion(),rows=NAMES.map(n=>{const p=predict.get(slugOf(n));return `<li class="${p&&ch?(p===ch?'ok':'wait'):p?'part':'nj'}"><span>${esc(n)}</span><small>${p?p+(ch&&p===ch?' · winner!':''):'no guess'}</small></li>`}).join('');
   const pay=payout(),res=pay?(pay.place<0?`<p style="margin:0 0 10px">Nobody guessed the top three, so the whole $${pay.ngo} goes to the NGO.</p>`:`<p style="margin:0 0 10px"><b>${pay.names.map(esc).join(', ')}</b> guessed ${PLACE[pay.place]} (${pay.sticker}) and win${pay.names.length>1?' $'+pay.each+' each':'s $'+pay.each}.${pay.ngo?' $'+pay.ngo+' goes to the NGO.':''}</p>`):`<p style="margin:0 0 10px;color:var(--mut)">${prizeRules()}</p>`;
   return `<div class="who"><h3>Champion guesses${ch?'':' · locked'}</h3>${res}<ul>${rows}</ul></div>`;
@@ -478,7 +479,7 @@ function renderAdmin(){
   if(!isAdmin()){$('#v-admin').innerHTML='';return}
   const c=elimCounts(),rk=ranking();
   $('#v-admin').innerHTML=`${elimHTML(closedElim()?'Elimination results':'Live elimination standings',`${elimUids().size}/${NAMES.length} have cut. Fewest cuts at the top; the ${BRACKET} above the line go through.`)}
-  <h2 style="font-size:28px">Champion guesses</h2><div class="who"><ul>${NAMES.map(n=>`<li class="${predict.get(slugOf(n))?'ok':'nj'}"><span>${esc(n)}</span><small>${predict.get(slugOf(n))||'—'}</small></li>`).join('')}</ul></div>
+  <h2 style="font-size:28px">Champion guesses</h2>${closed(6)?`<div class="who"><ul>${NAMES.map(n=>`<li class="${predict.get(slugOf(n))?'ok':'nj'}"><span>${esc(n)}</span><small>${predict.get(slugOf(n))||'—'}</small></li>`).join('')}</ul></div>`:'<p>Secret until the final closes, for you too. Everyone’s guesses appear here and on the Vote tab at midnight on Saturday 26 Dec.</p>'}
   <p style="color:var(--mut)">To reset someone’s PIN, delete their user in Firebase → Authentication. They can then pick their name again and choose a new PIN.</p>`;
 }
 
