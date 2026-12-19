@@ -110,7 +110,8 @@ img:not([src]){visibility:hidden}
 .cell.tbd{color:var(--mut);font-size:14px}
 .rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:12px 0 18px}
 .rk{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 8px;min-height:52px}
-.rk img{width:44px;height:44px}.rk .n{margin-left:auto;font-weight:700}.rk.on{border-color:var(--gold)}
+.rk img{width:44px;height:44px}.rk .n{margin-left:auto;font-weight:700}.rk.on{border-color:var(--gold)}.rk.gone{opacity:.5}
+.cutline{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--red);font-weight:700;font-size:14px;margin:6px 0}.cutline::before,.cutline::after{content:"";flex:1;border-top:2px dashed var(--red)}
 
 #viewer{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;padding:16px}
 #viewer.on{display:flex}
@@ -352,16 +353,17 @@ function whoHTML(){
 /* contenders */
 function buildGrid(){
   $('#grid').innerHTML=IDS.map(id=>`<div class="tile" data-id="${id}"><button class="open" data-view="${id}" aria-label="View ${id}">${img(id,'Sticker '+id)}</button>
-  <div class="meta"><span class="id">${id}</span>${ANIM.has(id)?'<span class="tag anim">animated</span>':''}${PAIRS[id]?'<span class="tag">pair '+PAIRS[id]+'</span>':''}<button class="keep" data-cut="${id}" aria-label="Cut ${id}" hidden>✕</button></div></div>`).join('');
+  <div class="meta"><span class="id">${id}</span>${ANIM.has(id)?'<span class="tag anim">animated</span>':''}${PAIRS[id]?'<span class="tag">pair '+PAIRS[id]+'</span>':''}<span class="tag cuts" hidden></span><button class="keep" data-cut="${id}" aria-label="Cut ${id}" hidden>✕</button></div></div>`).join('');
 }
 function renderContenders(){
   const g=stage(),voting=g.k==='elim',mine=new Set(cutsOf(myE)),al=alive();
   $('#c-note').innerHTML=voting?`<div class="note"><b>Elimination round, until midnight.</b> Tap ✕ on the <b>${CUT}</b> stickers you’d cut. The ${CUT} with the most cuts are out, and the other ${BRACKET} go into the bracket tomorrow. Tap a sticker to see it full size.</div>`
     :g.k==='before'?`<div class="note">Here are all ${IDS.length} contenders. The elimination round opens on <b>${fmtDay(t(0))}</b>: you’ll cut ${CUT}, and the ${BRACKET} survivors go into the bracket.</div>`
-    :'<div class="note">The elimination round is over. Faded stickers are out. Head to <b>Vote</b>.</div>';
+    :'<div class="note">The elimination round is over. Faded stickers are out, and each sticker shows how many cuts it got. The full ranking with the cut line is at the bottom of <b>Bracket</b>. Head to <b>Vote</b>.</div>';
   document.querySelectorAll('.tile').forEach(el=>{const id=el.dataset.id,k=mine.has(id);
     el.classList.toggle('cut',k&&voting);el.classList.toggle('out',!!al&&!al.has(id));
     const b=el.querySelector('.keep');b.hidden=!voting;b.setAttribute('aria-pressed',k);
+    const ct=el.querySelector('.cuts');ct.hidden=!closedElim();if(closedElim()){const n=elimCounts().get(id);ct.textContent=n+' cut'+(n===1?'':'s')}
     el.hidden=!(filter==='all'||(filter==='mine'&&k)||(filter==='anim'&&ANIM.has(id)))});
   $('#c-count').textContent=voting?'You cut '+mine.size+' / '+CUT:al?al.size+' still in':IDS.length+' stickers';
 }
@@ -411,21 +413,26 @@ function guess(id){
 }
 
 /* bracket */
+function elimHTML(title,intro){
+  const c=elimCounts(),rk=ranking();
+  return `<h3 style="font-size:24px;margin:26px 0 6px">${title}</h3><p style="margin:0 0 4px">${intro}</p><div class="rank">${rk.map((id,i)=>(i===BRACKET?`<div class="cutline">Cut line · the ${rk.length-BRACKET} below are out</div>`:'')+`<button class="rk ${i<BRACKET?'on':'gone'}" data-view="${id}" style="text-align:left">${img(id)}<b>${i+1}. ${id}</b><span class="n">${c.get(id)} cut${c.get(id)===1?'':'s'}</span></button>`).join('')}</div>`;
+}
 function renderBracket(){
   const el=$('#v-bracket'),g=stage();
   if(!closedElim()){el.innerHTML='<div class="note">The draw happens automatically when the elimination round closes at midnight. All 32 first-round matches will show here.</div>'+schedHTML();return}
   let h=schedHTML();const last=g.k==='done'?6:g.r;
   for(let r=last;r>=1;r--){const c=closed(r);h+=`<div class="rnd"><h3>${r===6?'Final &amp; third-place match':ROUNDS[r-1]}${c?'':' · voting now'}</h3><div class="rows">${matchesFor(r).map(m=>{const w=winner(m,r),x=c?tally(m,r):null;return `<div class="row">${cell(m.a,w,x&&x.a)}${cell(m.b,w,x&&x.b)}</div>`}).join('')}</div></div>`}
+  h+=elimHTML('Elimination results',`Total cuts from all ${elimUids().size} voters, fewest at the top. Ties at the line went to a fixed coin toss.`);
   el.innerHTML=h;
 }
+function elimUids(){return new Set([...elim].filter(([,p])=>cutsOf(p).length).map(([u])=>u))}
 function cell(id,w,n){if(!id)return '<div class="cell tbd">To be decided</div>';return `<button class="cell ${w?(w===id?'win':'lose'):''}" data-view="${id}">${img(id)}<b>${id}</b>${n!=null?'<small>'+n+'</small>':''}</button>`}
 
 /* admin (Nadim only; the data itself is protected by the database rules) */
 function renderAdmin(){
   if(!isAdmin()){$('#v-admin').innerHTML='';return}
   const c=elimCounts(),rk=ranking();
-  $('#v-admin').innerHTML=`<h2 style="font-size:28px">Elimination standings</h2><p>${stageUids({k:'elim'}).size}/${NAMES.length} have cut. Fewest cuts at the top; the ${BRACKET} above the line go through.</p>
-  <div class="rank">${rk.map((id,i)=>`<div class="rk ${i<BRACKET?'on':''}">${img(id)}<b>${i+1}. ${id}</b><span class="n">${c.get(id)} cut${c.get(id)===1?'':'s'}</span></div>`).join('')}</div>
+  $('#v-admin').innerHTML=`${elimHTML(closedElim()?'Elimination results':'Live elimination standings',`${elimUids().size}/${NAMES.length} have cut. Fewest cuts at the top; the ${BRACKET} above the line go through.`)}
   <h2 style="font-size:28px">Champion guesses</h2><div class="who"><ul>${NAMES.map(n=>`<li class="${predict.get(slugOf(n))?'ok':'nj'}"><span>${esc(n)}</span><small>${predict.get(slugOf(n))||'—'}</small></li>`).join('')}</ul></div>
   <p style="color:var(--mut)">To reset someone’s PIN, delete their user in Firebase → Authentication. They can then pick their name again and choose a new PIN.</p>`;
 }
